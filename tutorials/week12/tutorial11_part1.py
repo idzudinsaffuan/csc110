@@ -91,8 +91,8 @@ class NumberGame:
         total as well as the number of the turn we are on.
         Print the move and the new total.
         """
-        next_player = self.turn % 2
-        amount = self.players[next_player].move(
+        next_player = self.turn % 2 #check if it is odd or even
+        amount = self.players[next_player].move( #access the player's status (?), move is one of the method on class Player
             self.current,
             self.min_step,
             self.max_step,
@@ -111,8 +111,37 @@ class NumberGame:
 
 # TODO: Write classes Player (parent), RandomPlayer, and UserPlayer.
 
+class Player:
+    """Class for Player(s) is NumberGame
+
+    Instance Attributes:
+    - current = Current value of the game count
+    - min_step = Minimum legal move
+    - max_step = Maximum legal move
+    - goal = Amount to reach in order to win the game
+
+    Representation Invariant:
+    - 0 <= self.current
+    - 0 <= self.min_step <= self.max_step <= self.goal
+    -
+    """
+    def __init__(self):
+        self.current = int
+        self.min_step = int
+        self.max_step = int
+        self.goal = int
+
+    def move(self, current: int, min_step: int, max_step: int, goal: int) -> ___:
+
+
 
 def run_example_game() -> None:
     """Run an example game."""
     game = NumberGame(21, 1, 3, ..., ...)
     game.play()
+
+
+
+
+
+game1 = NumberGame(8, -1, 8, 'juden', 'qiqi')
