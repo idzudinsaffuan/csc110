@@ -57,7 +57,7 @@ def leftmost(points: set[tuple[int, int]]) -> tuple[int, int]:
     coord_so_far = (0, 0)
     for i in points:
         if i[0] >= coord_so_far[0]:
-            if i[1] > coord_so_far[1]:
+            if i[1] < coord_so_far[1]:
                 coord_so_far = i
     return coord_so_far
 
@@ -80,6 +80,8 @@ def angle_between(a: tuple[int, int], b: tuple[int, int], c: tuple[int, int]) ->
     Note: to avoid rounding error, you should use min and max to make sure
     your "cos" values are between -1 and 1.
     """
+
+
 
 
 @check_contracts

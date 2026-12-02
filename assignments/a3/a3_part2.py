@@ -130,6 +130,8 @@ def rsa_decrypt_block(private_key: tuple[int, int, int], ciphertext: list[int]) 
         - private_key[0] * private_key[1] >= 128
         - ciphertext != []
         - all({0 <= num < private_key[0] * private_key[1] for num in ciphertext})
+
+
     """
     str_so_far = ''
     p, q, d = private_key
