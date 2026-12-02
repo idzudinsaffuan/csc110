@@ -161,3 +161,25 @@ def size(s: Stack) -> int:
         s.push(temp_stack.pop())
 
     return count
+
+def pop_second(stack : Stack) -> Any:
+    """Pop the second element in the stack while preserving the order
+    of elements inside stack.
+
+    Return None if number of elements in stack is less than 2."""
+
+    if stack.is_empty():
+        return None
+
+    temp_stack = Stack()
+    temp_stack.push(stack.pop())
+
+    if stack.is_empty():
+        stack.push(temp_stack.pop())
+        return None
+
+    second_element = stack.pop()
+
+    stack.push(temp_stack.pop())
+
+    return second_element
