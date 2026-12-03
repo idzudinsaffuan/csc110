@@ -1,0 +1,176 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.75in]{geometry}
+
+\title{CSC110 Fall 2026 Assignment 4: Running Time, Loop Reasoning, and Proof by Contradiction}
+\author{Idzudin Saffuan}
+\date{\today}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1 \right\rceil}
+
+\begin{document}
+\maketitle
+
+\section*{Part 1: Running-Time Analysis}
+
+\begin{enumerate}
+\item[1.]
+Function to analyze:
+
+\begin{verbatim}
+def f1(n: int) -> int:
+    """Precondition: n >= 0"""
+    total = 0
+
+    for i in range(0, n):  # Loop 1
+        total += i ** 2
+
+    for j in range(0, total):  # Loop 2
+        print(j)
+
+    return total
+\end{verbatim}
+
+Let $n$ be the input integer. The first for loop takes n iterations with 1 step each. The second loop takes: $$(1 + 4 + 9 + ... (n-1)^{2})$$ $$= \sum_{i=1}^{n-1} i^2$$  $$=\frac{(n-1)n(2n-1)}{6}$$ iterations with 1 step each. The last line takes 1 step each. Then: $$RT_{f1}(n) = (n \cdot 1) + \frac{(n-1)n(2n-1)}{6}\cdot 1 =\frac{2n^3 - 3n^2 +7n}{6}$$ $$\in \Theta(n^3)$$
+
+
+
+
+\newpage
+
+\item[2.]
+Function to analyze:
+
+\begin{verbatim}
+def f2(lst: list) -> None:
+    length = len(lst)
+    i = 0
+    while i ** 2 < length:
+        if i not in lst:
+            lst.insert(0, i)
+        i = i + 1
+\end{verbatim}
+
+Consider the Upper bound, $\mathcal{O}$. Let $n$ be the input length. The first two lines takes two steps. The inner if loop takes $$n, n+1, n+2 +...+ n+i$$ steps for each consecutive iterations.
+
+For the outer while loop, consider; $$k^2 \geq n$$ $$k \geq \ceil{\sqrt{n}\ }$$
+
+where $k$ is the smallest number of iterations where the while loop breaks.
+
+Then $$RT_{f2}(n) = \sum_{i=1}^{\ceil{\sqrt{n}\ }}(n+i) =
+ \sum_{i=1}^{\ceil{\sqrt{n}\ }}n + \sum_{i=1}^{\ceil{\sqrt{n}\ }}i = n\ceil{\sqrt{n}\ } + \frac{\ceil{\sqrt{n}\ }(\ceil{\sqrt{n}\ }+1)}{2}$$ $$n\ceil{\sqrt{n}\ } + \frac{n +\ceil{\sqrt{n}\ }}{2} \in \mathcal{O}(n\sqrt{n})$$
+
+Consider the Worst case on the lower bound, $WC$. Let $n$ $\in \mathbb{N}$ and let \verb|lst| the input family such that: $$\verb|lst = [-1, -2, -3, ..., -n]|$$
+The first two lines takes two steps. The inner if loop takes $$n, n+1, n+2 +...+ n+i$$ steps for each consecutive iterations (since it is never true).
+
+
+For the outer while loop, consider; $$k^2 \geq n$$ $$k \geq \ceil{\sqrt{n}\ }$$
+
+where $k$ is the smallest number of iterations where the while loop breaks.
+
+Then $$WC_{f2}(n) = \sum_{i=1}^{\ceil{\sqrt{n}\ }}(n+i) =
+ \sum_{i=1}^{\ceil{\sqrt{n}\ }}n + \sum_{i=1}^{\ceil{\sqrt{n}\ }}i = n\ceil{\sqrt{n}\ } + \frac{\ceil{\sqrt{n}\ }(\ceil{\sqrt{n}\ }+1)}{2}$$
+
+ $$n\ceil{\sqrt{n}\ } + \frac{n +\ceil{\sqrt{n}\ }}{2} \in WC_{f2}(n\sqrt{n})$$
+
+It is shown that $WC_{f2}(n\sqrt{n})$ and there exists an input family whose running time is $\Theta(n\sqrt{n})$ which implies $WC_{f2}(n\sqrt{n}) \in \Omega(n\sqrt{n})$
+
+Putting these two parts together, we can conclude that $$WC_{f2}\in\Theta(n\sqrt{n})$$
+\end{enumerate}
+
+\newpage
+
+\section*{Part 2: Preconditions, Postconditions, and Loop Invariants}
+
+\begin{enumerate}
+\item[1.]
+
+\begin{enumerate}
+\item[a.]
+$n > 5$
+
+\item[b.]
+The function returns the positive integers less than $n$ that are coprime to both 2 and 3. Since \verb|[1,5]| is the starting list in the function, taking $n \leq 5$ causes the function to output \verb|[1,5]| which violates the description.
+
+\item[c.]
+The returned list is a complete sorted list of positive integers that are coprimes to both 2 and 3 for positive integers less than $n$
+
+\item[d.]
+
+\begin{table}[h]
+\centering
+\begin{tabular}{c c l}
+\hline
+\textbf{iteration} & \texttt{next\_number} & \texttt{nums\_so\_far} \\
+\hline
+1 & $1 + 6 = 7$   & $[1, 5, 7]$ \\
+2 & $5 + 6 = 11$  & $[1, 5, 7, 11]$ \\
+3 & $7 + 6 = 13$  & $[1, 5, 7, 11, 13]$ \\
+4 & $11 + 6 = 17$ & $[1, 5, 7, 11, 13, 17]$ \\
+5 & $13 + 6 = 19$ & $[1, 5, 7, 11, 13, 17, 19]$ \\
+\hline
+\end{tabular}
+\\
+
+
+\end{table}
+
+\item[e.]
+The while loop breaks at Iteration 6, as 17 + 6 = 23$ $\geq$ $n =20$, preserving the postcondition of the function.
+
+\end{enumerate}
+
+\item[2.] \begin{itemize}
+\item The greatest common divisor of elements in \verb|nums_so_far|
+and the number 2 and 3 must be equal to 1 to indicate coprimality.
+
+\item Elements in the \verb|nums_so_far| list is sorted in an ascending order
+
+\item for all positive integer x in \verb|nums_so_far| $\leq$ \verb|nums_so_far|, $gcd(x,2) =1\ \land \ gcd(x, 3) = 1$
+
+\item for every element with index \verb|i|, \verb|nums_so_far[i] - nums_so_far[i-2] = 6|
+\end{itemize}
+
+\item[3.]
+\begin{enumerate}
+\item[a.]
+Complete this part in the provided \texttt{a4\_part2.py} starter file.
+Do \textbf{not} include your solution in this file.
+
+\item[b.]
+The coprimality ensures that the returned list does not contain any extra integers. The pattern and while loop ensures that the integers are all coprimes that fulfill the description is in the returned list. The sorted invariant ensures the returned list are in ascending order. Since the values after each iterations agree to the precondition ($n>5$) since the input $n$ is larger than 5, the postcondition holds.
+\end{enumerate}
+
+\item[4.]
+Complete this part in the provided \texttt{a4\_part2.py} starter file.
+Do \textbf{not} include your solution in this file.
+
+\item[5.]
+Complete this part in the provided \texttt{a4\_part2.py} starter file.
+Do \textbf{not} include your solution in this file.
+\end{enumerate}
+
+\newpage
+
+\section*{Part 3: Proof By Contradiction}
+
+\begin{enumerate}
+\item[1.]
+Statement to prove:
+
+There do not exist integers $x$ and $y$ such that $x^2 = 4y + 2$.
+
+\begin{proof}
+TODO: Write your proof here.
+\end{proof}
+\end{enumerate}
+
+\end{document}
