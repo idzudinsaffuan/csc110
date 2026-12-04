@@ -124,7 +124,7 @@ The returned list is a complete sorted list of positive integers that are coprim
 \end{table}
 
 \item[e.]
-The while loop breaks at Iteration 6, as 17 + 6 = 23$ $\geq$ $n =20$, preserving the postcondition of the function.
+The while loop breaks at Iteration 6, as $17 + 6 = 23$ $\geq$ $n =20$, preserving the postcondition of the function.
 
 \end{enumerate}
 
@@ -169,7 +169,38 @@ Statement to prove:
 There do not exist integers $x$ and $y$ such that $x^2 = 4y + 2$.
 
 \begin{proof}
-TODO: Write your proof here.
+Assume for the sake of contradiction that there exist $x,y \in \mathbb{Z}$ such that $x^2 = 4y + 2$.
+$$\implies x^2 = 2(2y+1)$$
+
+Notice that if $y \in \mathbb{Z}$, then $2y+1 \in \mathbb{Z}$. We deduce that $x^2$ is therefore even.
+
+Consider the statement :
+\begin{center}
+\textit{"If $x$ is odd, then $x^2$ is odd."}
+\end{center}
+Suppose $x = 2m+1$ for some $m \in \mathbb{Z}$.
+$$\implies x^2 = (2m+1)^2$$
+$$\implies x^2 = 4m^2 + 4m + 1$$
+$$\implies x^2 = 2(2m^2 +2m)+1$$
+
+Notice that $2m^2 +2m \in \mathbb{Z}$, Then it is shown that $x^2$ is odd, and the statement is true. Therefore, we can deduce that the contrapositive of the statement:
+\begin{center}
+    \textit{"If $x^2$ is even, then $x$ is even"}
+\end{center}
+is true.
+
+Let $x = 2k$ for some $k \in \mathbb{Z}$.
+$$\implies (2k)^2 = 2(2y+1)$$
+$$\implies 4k^2 = 2(2y+1)$$
+$$\implies 2k^2 = 2y+1$$
+
+Notice that $2k^2$ is even, but $2y+1$ is odd for some $k,y \in \mathbb{Z}$, This is a contradiction! Therefore, we can conclude that there do not exist integers $x$ and $y$ such that $x^2 = 4y + 2$ as desired.
+
+
+
+
+
+
 \end{proof}
 \end{enumerate}
 
