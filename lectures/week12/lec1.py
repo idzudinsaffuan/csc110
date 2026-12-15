@@ -1,108 +1,15 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import datetime
 from typing import Optional
+from lectures.week12.entities import Vendor, Customer, Courier, Order
 
 
-@dataclass
-class Vendor:
-    """A vendor that sells groceries or meals.
-
-    This could be a grocery store or restaurant.
-
-    Instance Attributes:
-      - name: the name of the vendor
-      - address: the address of the vendor
-      - menu: the menu of the vendor with the name of the food item mapping to
-              its price
-      - location: the location of the vendor as (latitude, longitude)
-
-    Representation Invariants:
-      - self.name != ''
-      - self.address != ''
-      - all(self.menu[item] >= 0 for item in self.menu)
-      - -90.0 <= self.location[0] <= 90.0
-      - -180.0 <= self.location[1] <= 180.0
-    """
-    name: str
-    address: str
-    menu: dict[str, float]
-    location: tuple[float, float]  # (lat, lon) coordinates
-
-
-@dataclass
-class Customer:
-    """A person who orders food.
-
-    Instance Attributes:
-      - name: the name of the customer
-      - location: the location of the customer as (latitude, longitude)
-
-    Representation Invariants:
-      - self.name != ''
-      - -90 <= self.location[0] <= 90
-      - -180 <= self.location[1] <= 180
-    """
-    name: str
-    location: tuple[float, float]
-
-
-@dataclass
-class Order:
-    """A food order from a customer.
-
-    Instance Attributes:
-      - customer: the customer who placed this order
-      - vendor: the vendor that the order is placed for
-      - food_items: a mapping from names of food to the quantity being ordered
-      - start_time: the time the order was placed
-      - courier: the courier assigned to this order (initially None)
-      - end_time: the time the order was completed by the courier (initially None)
-
-    Representation Invariants:
-      - all(self.food_items[item] >= 1 for item in self.food_items)
-      - self.courier is None or self.courier.current_order is self
-    """
-    customer: Customer
-    vendor: Vendor
-    food_items: dict[str, int]
-    start_time: datetime.datetime
-    courier: Optional[Courier] = None
-    end_time: Optional[datetime.datetime] = None
-
-
-@dataclass
-class Courier:
-    """A person who delivers food orders from vendors to customers.
-
-    Instance Attributes:
-    - name: the name of the courier
-    - location: the current location of courier
-    - current_order: the order the courier is currently delivering, if any (initially none)
-
-    Representation Invariants:
-    - self.name != ''
-    - -90 <= self.location[0] <= 90
-    - -180 <= self.location[1] <= 180
-    - self.current_order == None or self.order.courier is self
-
-    >>> Courier('Juden', (0.0,0.0))
-    >>> courier.name
-    'Juden'
-    >>> courier.location
-    (0.0, 0.0)
-    >>> courier.current_order
-    None
-    """
-    name : str
-    location : tuple[float, float]
-    current_order: Optional[Order] = None
-
-# class FoodDeliverySystem:
+class FoodDeliverySystem:
     """A system that maintains all entities (vendors, customers, couriers, and orders).
 
     Representation Invariants:
+        - self.name != ''
         - all(vendor == self._vendors[vendor].name for vendor in self._vendors)
         - all(customer == self._customers[customer].name for customer in self._customers)
         - all(courier == self._couriers[courier].name for courier in self._couriers)
@@ -121,8 +28,11 @@ class Courier:
     _couriers: dict[str, Courier]
     _orders: list[Order]
 
-class FoodDeliverySystem:
     def __init__(self) -> None:
+        """Initialize a new food delivery system.
+
+        The system starts with no entities.
+        """
         self._vendors = {}
         self._customers = {}
         self._couriers = {}
@@ -137,41 +47,75 @@ class FoodDeliverySystem:
         """
         if vendor.name in self._vendors:
             return False
-        else:
-            self._vendors[vendor.name] = vendor
-            return True
+
+        self._vendors[vendor.name] = vendor
+        return True
 
     def add_customer(self, customer: Customer) -> bool:
-        if customer.name is self._customers:
+        """Add the given customer to this system.
+
+        Do NOT add the customer if one with the same name already exists.
+
+        Return whether the customer was successfully added to this system.
+        """
+        # Similar implementation to add_vendor
+        if customer.name in self._customers:
             return False
-        else:
-            self._customers[customer.name] = customer
-            return True
+
+        self._customers[customer.name] = customer
+        return True
 
     def add_courier(self, courier: Courier) -> bool:
+        """Add the given courier to this system.
+
+        Do NOT add the courier if one with the same name already exists.
+
+        Return whether the courier was successfully added to this system.
+        """
+        # Similar implementation to add_vendor
         if courier.name in self._couriers:
             return False
-        else:
-             self._couriers[courier.name] = courier
-             return True
+
+        self._couriers[courier.name] = courier
+        return True
 
     def place_order(self, order: Order) -> bool:
-        """Try to add an order to this system.
+        """Add an order to this system.
 
-        Do NOT add the order if no couriers are available (i.e., are already assigned orders).
+        Do NOT add the order if no couriers are available
+        (i.e., are already assigned orders).
 
         - If a courier is available, add the order and assign it a courier, and return True.
-        - Otherwise, do not add the order, and return False
+        - Otherwise, do not add the order, and return False.
 
         Preconditions:
-        - order not in self. orders
+        - order not in self._orders
         """
         for courier in self._couriers:
             if self._couriers[courier].order is None:
+                # This courier is available, assign our order to them
                 self._couriers[courier].order = order
                 order.courier = self._couriers[courier]
 
                 self._orders.append(order)
+
                 return True
 
+        # No available courier was found
         return False
+
+    def complete_order(self, order: Order, timestamp: datetime.datetime) -> None:
+        """Record that the given order has been delivered
+        successfully at the given timestamp.
+
+        Make the courier who was assigned this order available
+        to take a new order.
+
+        Preconditions:
+            - order in self._orders
+            - order.end_time is None
+            - order.start_time < timestamp
+        """
+        order.end_time = timestamp
+        order.courier.order = None
+        order.courier = None

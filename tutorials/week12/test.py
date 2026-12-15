@@ -1,3 +1,6 @@
+from dataclasses import dataclass
+from datetime import date
+
 pet_data = [ ['Kyoko', 'cat', 14], ['Chirly', 'bird', 4], ['Bumbly', 'dog', 5], ['Pocoyo', 'cat', 3], ['Tomoyo', 'cat', 3], ['Mia', 'dog', 2] ]
 
 def is_senior(cur_pets: list[list], pet_name: str)-> bool:
@@ -76,6 +79,54 @@ def new_pets_needed(cur_pets: list[list], ideal_pet_counts: dict[str, int])-> di
 
     return after
 
+
+def increment_ages(cur_pets: list[list]) -> None:
+    """Increment the age of all pets in cur_pets list of lists by one.
+    The list cur_pets is structured in the same way as in the example pet_data
+    provided at the start of this question.
+    >>> two_pets = [['Luna','cat', 1], ['Lulu', 'cat', 3]]
+    >>> increment_ages(two_pets)
+    >>> two_pets
+    [['Luna', 'cat', 2], ['Lulu', 'cat', 4]]
+    """
+    for i in range(len(cur_pets)):
+        cur_pets[i][2] = cur_pets[i][2] + 1
+
+def test_increment_ages() -> None:
+    """Test that increment_ages mutates the list it is given correctly.
+    """
+    lst = [['Luna', 'cat', 1]]
+    increment_ages(lst)
+    assert lst == [['Luna', 'cat', 2]]
+
+@dataclass
+class Pet:
+    name: str
+    species : str
+    birthdate: date
+
+def get_age(p: Pet, today: date) -> int:
+    """Return how old p is in years, based on today's date.
+    >>> cat = Pet('Pudding', 'cat', date(2020, 11, 2))
+    >>> get_age(cat, date(2023, 12, 15))
+    3
+    >>> dog = Pet('Miracle', 'dog', date(2022, 12, 25))
+    >>> get_age(dog, date(2023, 12, 15))
+    0
+    >>> turtle = Pet('Qiqi', 'turtle', date(2027, 12, 25))
+    >>> get_age(turtle, date(2022, 12, 15))
+    0
+    """
+    d = p.birthdate
+    years = today.year - d.year
+    if d.month > today.month or (d.month == today.month and d.day > today.day):
+        if d.year < today.year:
+            years -= 1
+        else:
+            return 0
+    return years
+
+[2,]
 if __name__ == "__main__":
     import doctest
 

@@ -131,7 +131,32 @@ class Player:
         self.max_step = int
         self.goal = int
 
-    def move(self, current: int, min_step: int, max_step: int, goal: int) -> ___:
+    def move(self, current: int, min_step: int, max_step: int, goal: int) -> None:
+        """Add the input value to the current value of the game
+        """
+        raise NotImplementedError
+
+class RandomPlayer(Player):
+    def __init__(self):
+        self.current = int
+        self.min_step = int
+        self.max_step = int
+        self.goal = int
+
+    def move(self, current: int, min_step: int, max_step: int, goal: int) -> None:
+        """Add the input value to the current value of the game
+        """
+
+class UserPlayer(Player):
+    def __init__(self):
+        self.current = int
+        self.min_step = int
+        self.max_step = int
+        self.goal = int
+
+    def move(self, current: int, min_step: int, max_step: int, goal: int) -> None:
+        """Add the input value to the current value of the game
+        """
 
 
 
@@ -144,4 +169,4 @@ def run_example_game() -> None:
 
 
 
-game1 = NumberGame(8, -1, 8, 'juden', 'qiqi')
+game1 = NumberGame(8, -1, 8, x, y)
